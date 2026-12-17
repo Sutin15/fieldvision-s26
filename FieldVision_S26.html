@@ -14,30 +14,37 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Thai",system-ui,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-tap-highlight-color:transparent}
 button,select,input,label.btn{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-bottom:1px solid var(--ln)}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;border-bottom:1px solid var(--ln)}
 h1{font-size:19px;margin:0;line-height:1.1}h1 b{color:var(--gold)}
-header small{display:block;color:var(--mut);font-size:13px}
-#st{font-size:13px;color:var(--mut);text-align:right;max-width:55%}
+header small{display:block;color:var(--mut);font-size:12px}
+#st{font-size:17px;font-weight:600;color:var(--gold);text-align:right;max-width:62%;line-height:1.3}
 #stage{position:relative;background:#000;min-height:200px;display:grid;place-items:center}
-#cv{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain;touch-action:none}
-#hint{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#000c;border:1px solid var(--gold);color:var(--gold);padding:6px 12px;border-radius:20px;font-size:14px;pointer-events:none;white-space:nowrap}
+#cv{display:block;width:auto;height:auto;max-width:100%;max-height:max(220px,calc(100vh - 430px));max-height:max(220px,calc(100dvh - 430px));touch-action:none}
+#hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:#000d;border:2px solid var(--gold);color:var(--gold);padding:6px 14px;border-radius:20px;font-size:17px;font-weight:600;pointer-events:none;max-width:92%;text-align:center}
 #hint:empty{display:none}
-#recb{position:absolute;right:10px;top:10px;background:var(--red);color:#fff;font-weight:700;font-size:13px;padding:3px 10px;border-radius:12px;animation:bl 1s infinite}
+#recb{position:absolute;right:10px;top:10px;background:var(--red);color:#fff;font-weight:700;font-size:16px;padding:3px 12px;border-radius:12px;animation:bl 1s infinite}
 @keyframes bl{50%{opacity:.4}}
 #kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--ln);border-bottom:1px solid var(--ln)}
-#kpi div{background:var(--pn);padding:8px 6px;text-align:center}
-#kpi b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
-#kpi span{font-size:13px;color:var(--mut)}
+#kpi div{background:var(--pn);padding:6px 4px;text-align:center}
+#kpi b{display:block;font-size:32px;line-height:1.1;font-variant-numeric:tabular-nums}
+#kpi span{font-size:15px;color:var(--mut)}
 #kpi .go b{color:var(--gold)}#kpi .bk b{color:var(--cy)}
-#live{padding:10px 12px 4px;font-size:14px}#live>b{color:var(--mut);font-weight:600}
-#liveL{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;min-height:34px}
-#liveL span{font-size:15px;font-weight:600;background:var(--pn);border:2px solid;border-radius:16px;padding:3px 12px}
+#modeS{display:flex;gap:8px;overflow-x:auto;padding:10px 12px 4px;scrollbar-width:none}
+#modeS::-webkit-scrollbar{display:none}
+#modeS>b{flex:none;align-self:center;font-size:16px;color:var(--mut)}
+#modeS button,#modeS select{flex:none;min-height:44px;border-radius:22px;border:2px solid var(--ln);background:var(--pn);font-size:16px;font-weight:600;padding:4px 14px;cursor:pointer}
+#modeS select{max-width:170px}
+#modeS [aria-pressed=true],#modeS select.on{background:var(--gold);color:#111;border-color:var(--gold)}
+#live{padding:8px 12px 4px;font-size:16px}#live>b{color:var(--mut);font-weight:600}
+#liveL{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;min-height:36px}
+#liveL span{font-size:18px;font-weight:600;background:var(--pn);border:2px solid;border-radius:18px;padding:2px 12px}
 #liveL .mut{border:0;color:var(--mut);font-weight:400;padding:3px 0}
 #bycls:empty{display:none}
-#bycls{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;min-height:16px}
-#bycls span{font-size:13px;background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:2px 10px}
-#bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:8px 12px}
-#bar button,#bar .btn{min-height:48px;border-radius:10px;border:1px solid var(--ln);background:var(--pn);font-size:14px;font-weight:600;line-height:1.2;padding:6px 4px;cursor:pointer;display:grid;place-items:center;text-align:center}
+#bycls{display:flex;flex-wrap:wrap;gap:6px;padding:6px 12px;min-height:16px;font-size:16px}
+#bycls span{font-size:16px;background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:2px 10px}
+#bycls b{color:var(--mut);font-weight:600;align-self:center}
+#bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));position:sticky;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--ln)}
+#bar button,#bar .btn{min-height:46px;border-radius:10px;border:1px solid var(--ln);background:var(--pn);font-size:15px;font-weight:600;line-height:1.2;padding:4px 3px;cursor:pointer;display:grid;place-items:center;text-align:center}
 #bar .pri{background:var(--gold);color:#111;border-color:var(--gold)}
 #bar .on{outline:2px solid var(--gold)}
 #bar .wide{grid-column:span 2}
@@ -71,14 +78,22 @@ footer{color:var(--mut);font-size:13px;padding:8px 14px 24px}
   <video id="v" playsinline muted hidden></video>
   <canvas id="cv" width="1280" height="720"></canvas>
   <div id="hint">กด “เปิดกล้อง” เพื่อเริ่ม</div>
-  <div id="recb" hidden>● REC</div>
+  <div id="recb" hidden>● กำลังอัด</div>
 </div>
 
 <section id="kpi">
   <div class="go"><b id="kAB">0</b><span>ขาไป</span></div>
   <div class="bk"><b id="kBA">0</b><span>ขากลับ</span></div>
   <div><b id="kIn">0</b><span>ในภาพ</span></div>
-  <div><b id="kFps">–</b><span>AI fps</span></div>
+  <div><b id="kFps">–</b><span>AI ภาพ/วิ</span></div>
+</section>
+<section id="modeS" aria-label="เลือกสิ่งที่จะนับ"><b>นับ:</b>
+  <button data-m="veh">🚗 รถทุกชนิด</button>
+  <button data-m="truck">🚚 รถบรรทุก</button>
+  <button data-m="person">🧍 คน</button>
+  <button data-m="pv">คน + รถ</button>
+  <button data-m="all">ทุกวัตถุ</button>
+  <select id="clsOne" aria-label="เลือกวัตถุชนิดเดียว"><option value="">อื่น ๆ เลือกชนิด…</option></select>
 </section>
 <section id="live"><b>ในภาพตอนนี้</b><div id="liveL"><span class="mut">ยังไม่พบวัตถุ</span></div></section>
 <div id="bycls"></div>
@@ -88,7 +103,7 @@ footer{color:var(--mut);font-size:13px;padding:8px 14px 24px}
   <button id="flip">สลับกล้อง</button>
   <label class="btn" for="file">เปิดไฟล์วิดีโอ</label>
   <button id="lineB">ตั้งเส้นนับ</button>
-  <button id="calB">Calibrate ระยะ</button>
+  <button id="calB">ตั้งระยะจริง</button>
   <button id="rec">● อัดวิดีโอ</button>
   <button id="snap">ถ่ายภาพ</button>
   <button id="csv" class="wide">ดาวน์โหลด CSV</button>
@@ -99,13 +114,6 @@ footer{color:var(--mut);font-size:13px;padding:8px 14px 24px}
 <details>
   <summary>ตั้งค่า</summary>
   <div class="grid">
-    <label>วัตถุที่ตรวจ
-      <select id="cls">
-        <option value="all" selected>ทุกอย่างที่กล้องเห็น (80 ชนิด)</option>
-        <option value="veh">ยานพาหนะ (รถยนต์/บรรทุก/บัส/จยย./จักรยาน)</option>
-        <option value="truck">รถบรรทุกเท่านั้น</option>
-        <option value="pv">คน + ยานพาหนะ</option>
-      </select></label>
     <label>โมเดล AI
       <select id="mdl">
         <option value="lite_mobilenet_v2">เร็ว (lite)</option>
@@ -134,12 +142,13 @@ footer{color:var(--mut);font-size:13px;padding:8px 14px 24px}
   <ol class="help">
     <li>กด <b>เปิดกล้อง</b> → อนุญาตสิทธิ์กล้อง (ครั้งแรกต้องต่อเน็ตเพื่อโหลดโมเดล AI)</li>
     <li><b>ตั้งเส้นนับ</b>: แตะ 2 จุดบนภาพให้เส้นขวางทางรถ ลูกศรบนเส้น = ทิศ “ขาไป”</li>
-    <li><b>Calibrate ระยะ</b>: แตะ 2 จุดบนพื้นที่รู้ระยะจริง (เช่น เส้นถนน/ไม้วัด) แล้วกรอกเมตร → แสดง km/h</li>
+    <li><b>นับ:</b> เลือกปุ่มใต้ตัวเลข — รถทุกชนิด / รถบรรทุก / คน / คน + รถ / ทุกวัตถุ หรือ “อื่น ๆ” เพื่อนับวัตถุชนิดเดียว</li>
+    <li><b>ตั้งระยะจริง</b>: แตะ 2 จุดบนพื้นที่รู้ระยะจริง (เช่น เส้นถนน/ไม้วัด) แล้วกรอกเมตร → แสดงความเร็ว กม./ชม.</li>
     <li>ตั้งมือถือบนขาตั้งให้นิ่ง ความเร็วเป็น <b>ค่าประมาณ</b> แม่นที่สุดเมื่อวัตถุวิ่งบนระนาบเดียวกับเส้น calibrate</li>
     <li><b>อัดวิดีโอ</b> บันทึกภาพพร้อมกรอบ/ตัวนับ · <b>CSV</b> ได้รายการทุกคันที่ข้ามเส้น</li>
   </ol>
 </details>
-<footer>ประมวลผล AI บนเครื่อง 100% (TensorFlow.js · COCO-SSD) · ไม่มีการส่งภาพออกนอกเครื่อง</footer>
+<footer>v3 · ประมวลผล AI บนเครื่อง 100% (TensorFlow.js · COCO-SSD) · ไม่มีการส่งภาพออกนอกเครื่อง</footer>
 
 <div id="dlg" hidden>
   <form id="dlgF">
@@ -200,7 +209,13 @@ const Core=(()=>{
       k.trail.push(c);if(k.trail.length>24)k.trail.shift();
     }
   }
-  return{center,dist,iou,side,cross,Tracker};
+  // client point -> normalized 0..1 inside the drawn image (handles letterbox / object-fit:contain); null if outside
+  function toNorm(cx,cy,r,w,h){
+    const s=Math.min(r.width/w,r.height/h),cw=w*s,ch=h*s;
+    const x=(cx-(r.left+(r.width-cw)/2))/cw,y=(cy-(r.top+(r.height-ch)/2))/ch;
+    return x<0||x>1||y<0||y>1?null:{x,y};
+  }
+  return{center,dist,iou,side,cross,toNorm,Tracker};
 })();
 </script>
 
@@ -211,12 +226,16 @@ const v=$('v'),cv=$('cv'),ctx=cv.getContext('2d');
 const TH={person:'คน',bicycle:'จักรยาน',car:'รถยนต์',motorcycle:'จยย.',airplane:'เครื่องบิน',bus:'รถบัส',train:'รถไฟ',truck:'รถบรรทุก',boat:'เรือ','traffic light':'ไฟจราจร','fire hydrant':'หัวดับเพลิง','stop sign':'ป้ายหยุด','parking meter':'มิเตอร์จอดรถ',bench:'ม้านั่ง',bird:'นก',cat:'แมว',dog:'สุนัข',horse:'ม้า',sheep:'แกะ',cow:'วัว',elephant:'ช้าง',bear:'หมี',zebra:'ม้าลาย',giraffe:'ยีราฟ',backpack:'เป้',umbrella:'ร่ม',handbag:'กระเป๋าถือ',tie:'เนคไท',suitcase:'กระเป๋าเดินทาง',frisbee:'จานร่อน',skis:'สกี',snowboard:'สโนว์บอร์ด','sports ball':'ลูกบอล',kite:'ว่าว','baseball bat':'ไม้เบสบอล','baseball glove':'ถุงมือเบสบอล',skateboard:'สเก็ตบอร์ด',surfboard:'กระดานโต้คลื่น','tennis racket':'ไม้เทนนิส',bottle:'ขวด','wine glass':'แก้วไวน์',cup:'แก้ว/ถ้วย',fork:'ส้อม',knife:'มีด',spoon:'ช้อน',bowl:'ชาม',banana:'กล้วย',apple:'แอปเปิล',sandwich:'แซนด์วิช',orange:'ส้ม',broccoli:'บรอกโคลี',carrot:'แครอท','hot dog':'ฮอตดอก',pizza:'พิซซา',donut:'โดนัท',cake:'เค้ก',chair:'เก้าอี้',couch:'โซฟา','potted plant':'ต้นไม้กระถาง',bed:'เตียง','dining table':'โต๊ะ',toilet:'โถส้วม',tv:'ทีวี/จอ',laptop:'โน้ตบุ๊ก',mouse:'เมาส์',remote:'รีโมต',keyboard:'คีย์บอร์ด','cell phone':'มือถือ',microwave:'ไมโครเวฟ',oven:'เตาอบ',toaster:'เครื่องปิ้งขนมปัง',sink:'อ่างล้าง',refrigerator:'ตู้เย็น',book:'หนังสือ',clock:'นาฬิกา',vase:'แจกัน',scissors:'กรรไกร','teddy bear':'ตุ๊กตาหมี','hair drier':'ไดร์เป่าผม',toothbrush:'แปรงสีฟัน'};
 const COL={person:'#58a6ff',car:'#3fb950',truck:'#f2b705',bus:'#d2a8ff',motorcycle:'#ff7b72',bicycle:'#79c0ff'};
 const colOf=c=>COL[c]||(COL[c]=`hsl(${[...c].reduce((h,ch)=>(h*31+ch.charCodeAt(0))%360,7)},80%,62%)`);
-const PRESET={veh:['car','truck','bus','motorcycle','bicycle'],truck:['truck'],pv:['person','car','truck','bus','motorcycle','bicycle'],all:null};
+const PRESET={veh:['car','truck','bus','motorcycle','bicycle'],truck:['truck'],person:['person'],pv:['person','car','truck','bus','motorcycle','bicycle'],all:null};
+const MODE_TH={veh:'รถทุกชนิด',truck:'รถบรรทุก',person:'คน',pv:'คน + รถ',all:'ทุกวัตถุ'};
 const S={stream:null,fileUrl:null,isFile:false,facing:'environment',model:null,modelName:'',loading:null,busy:false,running:false,
-  line:null,cal:null,mode:null,pts:[],tracker:new Core.Tracker(),ab:0,ba:0,cls:{},events:[],rec:null,chunks:[],fps:0,wake:null,pend:null};
+  line:null,cal:null,filter:'all',mode:null,pts:[],tracker:new Core.Tracker(),ab:0,ba:0,cls:{},events:[],rec:null,chunks:[],fps:0,wake:null,pend:null};
 
-try{const p=JSON.parse(localStorage.getItem('fv26')||'{}');S.line=p.line||null;S.cal=p.cal||null}catch(e){}
-const save=()=>{try{localStorage.setItem('fv26',JSON.stringify({line:S.line,cal:S.cal}))}catch(e){}};
+try{const p=JSON.parse(localStorage.getItem('fv26')||'{}');S.line=p.line||null;S.cal=p.cal||null;if(p.filter)S.filter=p.filter}catch(e){}
+const save=()=>{try{localStorage.setItem('fv26',JSON.stringify({line:S.line,cal:S.cal,filter:S.filter}))}catch(e){}};
+const allowOf=f=>f.startsWith('one:')?[f.slice(4)]:(PRESET[f]??null);
+const modeName=f=>f.startsWith('one:')?TH[f.slice(4)]||f.slice(4):MODE_TH[f]||f;
+const km=n=>`${n.toFixed(0)} กม./ชม.`;
 const status=m=>{$('st').textContent=m};
 const hint=m=>{$('hint').textContent=m};
 const den=l=>({x1:l.x1*cv.width,y1:l.y1*cv.height,x2:l.x2*cv.width,y2:l.y2*cv.height});
@@ -239,7 +258,7 @@ async function loadModel(){
     try{await tf.setBackend('webgl')}catch(e){await tf.setBackend('cpu')}
     await tf.ready();
     S.model=await cocoSsd.load({base:nm});S.modelName=nm;
-    status('AI พร้อม · '+tf.getBackend());
+    status('AI พร้อม · นับ'+modeName(S.filter));
   })().catch(e=>status('โหลดโมเดลไม่สำเร็จ: '+e.message)).finally(()=>{S.loading=null});
   return S.loading;
 }
@@ -296,7 +315,7 @@ async function detect(){
   S.busy=true;const t0=performance.now();
   try{
     const minS=Math.min(0.95,Math.max(0.1,(+$('conf').value||45)/100));
-    const allow=PRESET[$('cls').value];
+    const allow=allowOf(S.filter);
     const raw=await S.model.detect(v,30,minS);
     const dets=raw.filter(d=>!allow||allow.includes(d.class)).map(d=>({box:d.bbox,cls:d.class,score:d.score}));
     const t=S.isFile?v.currentTime:performance.now()/1000;
@@ -340,19 +359,21 @@ function countCross(tr){
 function updKpi(){
   $('kAB').textContent=S.ab;$('kBA').textContent=S.ba;
   const b=$('bycls');b.textContent='';
+  if(Object.keys(S.cls).length){const t=document.createElement('b');t.textContent='นับแล้ว:';b.appendChild(t)}
   Object.entries(S.cls).forEach(([c,n])=>{const s=document.createElement('span');s.textContent=`${name(c)} ${n}`;b.appendChild(s)});
 }
 function logEvent(e){
   const li=document.createElement('li'),a=document.createElement('span'),i=document.createElement('i');
-  a.textContent=`#${e.id} ${name(e.cls)} · ${e.dir}${e.kmh!=null?` · ${e.kmh.toFixed(0)} km/h`:''}`;
+  a.textContent=`#${e.id} ${name(e.cls)} · ${e.dir}${e.kmh!=null?` · ${km(e.kmh)}`:''}`;
   i.textContent=fmt(e.time).slice(11);
   li.append(a,i);const ul=$('log');ul.prepend(li);
   while(ul.children.length>60)ul.lastChild.remove();
 }
 
 function tag(x,y,txt,col,s){
-  ctx.font=`600 ${Math.round(13*s)}px "IBM Plex Sans Thai",sans-serif`;
-  const w=ctx.measureText(txt).width+10*s,h=20*s,yy=Math.max(0,y-h);
+  ctx.font=`700 ${Math.round(15*s)}px "IBM Plex Sans Thai",sans-serif`;
+  const w=ctx.measureText(txt).width+10*s,h=24*s,yy=Math.max(0,Math.min(cv.height-h,y-h));
+  x=Math.max(0,Math.min(x,cv.width-w));
   ctx.fillStyle=col;ctx.fillRect(x,yy,w,h);
   ctx.fillStyle='#111';ctx.textBaseline='middle';ctx.fillText(txt,x+5*s,yy+h/2);
 }
@@ -363,8 +384,20 @@ function drawSeg(l,col,dash,s){
   ctx.fillStyle=col;for(const[x,y]of[[l.x1,l.y1],[l.x2,l.y2]]){ctx.beginPath();ctx.arc(x,y,6*s,0,7);ctx.fill()}
 }
 
+// canvas px per on-screen CSS px, so labels keep a readable size on a phone
+function uiScale(){
+  const r=cv.getBoundingClientRect();
+  if(!r.width||!r.height)return Math.max(0.6,cv.width/900);
+  return Math.min(8,Math.max(0.6,1/Math.min(r.width/cv.width,r.height/cv.height)));
+}
+function objStatus(k){
+  if(k.age)return 'หลุดจากภาพ';
+  if(k.counted.ab)return '✓ นับแล้ว ขาไป';
+  if(k.counted.ba)return '✓ นับแล้ว ขากลับ';
+  return S.line?'กำลังติดตาม':'';
+}
 function draw(){
-  const s=Math.max(0.6,cv.width/900);
+  const s=uiScale();
   if(S.line){
     const L=den(S.line);drawSeg(L,'#f2b705',false,s);
     const dx=L.x2-L.x1,dy=L.y2-L.y1,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len,mx=(L.x1+L.x2)/2,my=(L.y1+L.y2)/2,a=34*s;
@@ -383,21 +416,26 @@ function draw(){
     ctx.globalAlpha=k.age?0.45:1;
     if(showTrail&&k.trail.length>1){ctx.strokeStyle=col;ctx.lineWidth=2*s;ctx.beginPath();k.trail.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke()}
     ctx.strokeStyle=col;ctx.lineWidth=2.5*s;ctx.strokeRect(x,y,w,h);
-    const sp=kmh(k);
-    tag(x,y,`#${k.id} ${name(k.cls)}${sp!=null?' '+sp.toFixed(0)+' km/h':''}`,col,s);
+    const sp=kmh(k),st=objStatus(k);
+    tag(x,y,`${name(k.cls)} ${Math.round(k.score*100)}%`,col,s);
+    const sub=[st,sp!=null?km(sp):''].filter(Boolean).join(' · ');
+    if(sub)tag(x,y+h+24*s,`#${k.id} ${sub}`,col,s);
     ctx.globalAlpha=1;
   }
-  const hud=`ขาไป ${S.ab}  ขากลับ ${S.ba}  ·  ${fmt(new Date())}`;
-  ctx.font=`600 ${Math.round(15*s)}px "IBM Plex Sans Thai",sans-serif`;
-  const hw=ctx.measureText(hud).width+16*s;
-  ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(8*s,8*s,hw,26*s);
-  ctx.fillStyle='#fff';ctx.textBaseline='middle';ctx.fillText(hud,16*s,21*s);
+  const l1=`ขาไป ${S.ab}   ขากลับ ${S.ba}`,l2=`นับ: ${modeName(S.filter)} · ${fmt(new Date())}`;
+  ctx.textBaseline='middle';
+  ctx.font=`700 ${Math.round(20*s)}px "IBM Plex Sans Thai",sans-serif`;const w1=ctx.measureText(l1).width;
+  ctx.font=`600 ${Math.round(14*s)}px "IBM Plex Sans Thai",sans-serif`;const w2=ctx.measureText(l2).width;
+  ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(6*s,6*s,Math.max(w1,w2)+16*s,50*s);
+  ctx.fillStyle='#fff';ctx.fillText(l2,14*s,44*s);
+  ctx.font=`700 ${Math.round(20*s)}px "IBM Plex Sans Thai",sans-serif`;ctx.fillStyle='#f2b705';ctx.fillText(l1,14*s,21*s);
 }
 
 cv.addEventListener('pointerdown',e=>{
   if(!S.mode)return;
-  const r=cv.getBoundingClientRect();
-  S.pts.push({x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height});
+  const p=Core.toNorm(e.clientX,e.clientY,cv.getBoundingClientRect(),cv.width,cv.height);
+  if(!p)return;
+  S.pts.push(p);
   if(S.pts.length<2){hint('แตะจุดที่ 2');return}
   const[a,b]=S.pts,seg={x1:a.x,y1:a.y,x2:b.x,y2:b.y},mode=S.mode;
   S.mode=null;S.pts=[];setModeBtns();
@@ -417,7 +455,7 @@ $('dlgF').addEventListener('submit',e=>{
   e.preventDefault();const m=parseFloat($('dlgM').value);
   if(!(m>0)){$('dlgM').focus();return}
   S.cal={...S.pend,m};S.pend=null;save();$('dlg').hidden=true;
-  status(`Calibrate แล้ว · ${(mpp()*100).toFixed(2)} ซม./พิกเซล`);
+  status(`ตั้งระยะแล้ว · ${(mpp()*100).toFixed(2)} ซม./พิกเซล`);
 });
 $('dlgX').addEventListener('click',()=>{S.pend=null;$('dlg').hidden=true});
 
@@ -457,6 +495,24 @@ $('csv').addEventListener('click',exportCsv);
 $('reset').addEventListener('click',()=>{S.ab=S.ba=0;S.cls={};S.events=[];S.tracker=new Core.Tracker();$('log').textContent='';updKpi();status('รีเซ็ตแล้ว')});
 $('res').addEventListener('change',()=>{if(S.running&&!S.isFile)startCam()});
 $('mdl').addEventListener('change',()=>{if(S.running)loadModel()});
+
+// "นับ:" chips — choose what to detect/count
+{
+  const one=$('clsOne');
+  Object.keys(TH).sort((a,b)=>TH[a].localeCompare(TH[b],'th')).forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=TH[c];one.appendChild(o)});
+  function setFilter(f,quiet){
+    S.filter=f;save();liveKey='';
+    document.querySelectorAll('#modeS [data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===f));
+    const isOne=f.startsWith('one:');one.value=isOne?f.slice(4):'';one.classList.toggle('on',isOne);
+    const allow=allowOf(f);
+    if(allow)S.tracker.tracks=S.tracker.tracks.filter(k=>allow.includes(k.cls));
+    if(!quiet)status('นับ: '+modeName(f));
+  }
+  document.querySelectorAll('#modeS [data-m]').forEach(b=>b.addEventListener('click',()=>setFilter(b.dataset.m)));
+  one.addEventListener('change',()=>setFilter(one.value?'one:'+one.value:'all'));
+  if(!S.filter.startsWith('one:')&&!(S.filter in PRESET))S.filter='all';
+  setFilter(S.filter,true);
+}
 }
 </script>
 </body>

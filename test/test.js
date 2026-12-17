@@ -16,4 +16,9 @@ ok(tr.find(k=>k.cls==='truck').id===1,'re-acquire after miss');
 const T2=new Core.Tracker();T2.update([{box:[0,0,10,10],cls:'car',score:1}],0);tr=T2.update([{box:[0,0,10,10],cls:'truck',score:1}],.1);
 ok(tr.length===2,'classes not merged');
 const T3=new Core.Tracker({maxAge:2});T3.update([{box:[0,0,10,10],cls:'car',score:1}],0);for(let i=1;i<=3;i++)tr=T3.update([],i*.1);ok(tr.length===0,'expire');
+// tap mapping with letterbox: 720x1280 image drawn in a 400x400 box -> 225x400 centred (x offset 87.5)
+const R={left:0,top:0,width:400,height:400};
+let q=Core.toNorm(200,200,R,720,1280);ok(Math.abs(q.x-.5)<1e-9&&Math.abs(q.y-.5)<1e-9,'toNorm centre');
+q=Core.toNorm(87.5,0,R,720,1280);ok(Math.abs(q.x)<1e-9&&Math.abs(q.y)<1e-9,'toNorm image corner');
+ok(Core.toNorm(40,200,R,720,1280)===null,'toNorm tap on black bar ignored');
 console.log('PASS',n,'tests');
