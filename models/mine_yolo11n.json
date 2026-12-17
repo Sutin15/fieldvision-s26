@@ -1,0 +1,21 @@
+{
+ "file": "mine_yolo11n.onnx",
+ "imgsz": 416,
+ "names": [
+  "excavator",
+  "dump_truck",
+  "bulldozer",
+  "wheel_loader",
+  "person",
+  "car"
+ ],
+ "trained": "2026-12-17",
+ "base": "Ultralytics YOLO11n (AGPL-3.0)",
+ "data": "Zone 3 site photos + Wikimedia Commons (see models/ATTRIBUTION.csv)",
+ "metrics": {
+  "site_val_mAP50": 0.677,
+  "site_val_images": 17,
+  "all_val_mAP50": 0.453,
+  "note": "labels made by YOLO-World teacher + tag prior + manual D7F fix; not fully human-checked"
+ }
+}

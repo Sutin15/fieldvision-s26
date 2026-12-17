@@ -79,7 +79,7 @@ footer{color:var(--mut);font-size:13px;padding:8px 14px 24px}
 </head>
 <body>
 <header>
-  <div><h1>Field <b>Vision</b><span id="ver">v3.2</span></h1><small>พัฒนาโดย อาจารย์สุทิน ใจกล้า · RMUTL</small></div>
+  <div><h1>Field <b>Vision</b><span id="ver">v3.3</span></h1><small>พัฒนาโดย อาจารย์สุทิน ใจกล้า · RMUTL</small></div>
   <div id="st">พร้อมใช้งาน</div>
 </header>
 
@@ -97,6 +97,7 @@ footer{color:var(--mut);font-size:13px;padding:8px 14px 24px}
   <div><b id="kFps">–</b><span>AI ภาพ/วิ</span></div>
 </section>
 <section id="modeS" aria-label="เลือกสิ่งที่จะนับ"><b>นับ:</b>
+  <button data-m="mine">⛏️ เครื่องจักรเหมือง</button>
   <button data-m="veh">🚗 รถทุกชนิด</button>
   <button data-m="truck">🚚 รถบรรทุก</button>
   <button data-m="person">🧍 คน</button>
@@ -155,13 +156,14 @@ footer{color:var(--mut);font-size:13px;padding:8px 14px 24px}
     <li><b>ตั้งเส้นนับ</b>: แตะ 2 จุดบนภาพให้เส้นขวางทางรถ ลูกศรบนเส้น = ทิศ “ขาไป”</li>
     <li><b>⛶ เต็มจอ</b>: ซ่อนแถบ Chrome · หรือกดเมนู ⋮ ของ Chrome → “เพิ่มลงในหน้าจอหลัก/ติดตั้งแอป” แล้วเปิดจากไอคอน จะเต็มจอทุกครั้ง</li>
     <li><b>▾ ย่อเมนู</b>: ซ่อนปุ่มให้ภาพเต็มจอ เหลือแค่ เปิดกล้อง/หยุด กับ ▴ แสดงเมนู</li>
+    <li><b>⛏️ เครื่องจักรเหมือง</b> (ทดลอง): ใช้โมเดลที่เทรนจากภาพหน้างาน Zone 3 + ภาพสาธารณะ ตรวจ รถขุด / รถดั๊มพ์ / รถดันดิน / รถตัก — ครั้งแรกโหลดประมาณ 15 MB · โมเดลรุ่นแรก: แม่นกับรถขุด/รถดั๊มพ์ ส่วนรถดันดิน/รถตักยังมีภาพสอนน้อย</li>
     <li><b>นับ:</b> เลือกปุ่มใต้ตัวเลข — รถทุกชนิด / รถบรรทุก / คน / คน + รถ / ทุกวัตถุ หรือ “อื่น ๆ” เพื่อนับวัตถุชนิดเดียว</li>
     <li><b>ตั้งระยะจริง</b>: แตะ 2 จุดบนพื้นที่รู้ระยะจริง (เช่น เส้นถนน/ไม้วัด) แล้วกรอกเมตร → แสดงความเร็ว กม./ชม.</li>
     <li>ตั้งมือถือบนขาตั้งให้นิ่ง ความเร็วเป็น <b>ค่าประมาณ</b> แม่นที่สุดเมื่อวัตถุวิ่งบนระนาบเดียวกับเส้น calibrate</li>
     <li><b>อัดวิดีโอ</b> บันทึกภาพพร้อมกรอบ/ตัวนับ · <b>CSV</b> ได้รายการทุกคันที่ข้ามเส้น</li>
   </ol>
 </details>
-<footer>Field Vision S26 เวอร์ชัน 3.2 (17 ธ.ค. 2569) · พัฒนาโดย อาจารย์สุทิน ใจกล้า มหาวิทยาลัยเทคโนโลยีราชมงคลล้านนา (RMUTL) · ประมวลผล AI บนเครื่อง 100% (TensorFlow.js · COCO-SSD) · ไม่มีการส่งภาพออกนอกเครื่อง</footer>
+<footer>Field Vision S26 เวอร์ชัน 3.3 (17 ธ.ค. 2569) · พัฒนาโดย อาจารย์สุทิน ใจกล้า มหาวิทยาลัยเทคโนโลยีราชมงคลล้านนา (RMUTL) · ประมวลผล AI บนเครื่อง 100% (TensorFlow.js · COCO-SSD) · ไม่มีการส่งภาพออกนอกเครื่อง</footer>
 
 <div id="dlg" hidden>
   <form id="dlgF">
@@ -228,7 +230,19 @@ const Core=(()=>{
     const x=(cx-(r.left+(r.width-cw)/2))/cw,y=(cy-(r.top+(r.height-ch)/2))/ch;
     return x<0||x>1||y<0||y>1?null:{x,y};
   }
-  return{center,dist,iou,side,cross,toNorm,Tracker};
+  // YOLO input letterbox (centered, like Ultralytics): scale + padding for an N x N input
+  function letterbox(w,h,N){const s=Math.min(N/w,N/h);return{s,px:(N-w*s)/2,py:(N-h*s)/2}}
+  // YOLO export with nms=True -> rows of [x1,y1,x2,y2,score,cls] in input pixels; back to source pixels
+  function decodeNms(data,n,lb,minS,names){
+    const out=[];
+    for(let i=0;i<n;i++){
+      const o=i*6,sc=data[o+4];if(!(sc>=minS))continue;
+      const x1=(data[o]-lb.px)/lb.s,y1=(data[o+1]-lb.py)/lb.s,x2=(data[o+2]-lb.px)/lb.s,y2=(data[o+3]-lb.py)/lb.s;
+      out.push({bbox:[x1,y1,x2-x1,y2-y1],class:names[data[o+5]|0]||String(data[o+5]|0),score:sc});
+    }
+    return out;
+  }
+  return{center,dist,iou,side,cross,toNorm,letterbox,decodeNms,Tracker};
 })();
 </script>
 
@@ -236,16 +250,18 @@ const Core=(()=>{
 {
 const $=id=>document.getElementById(id);
 const v=$('v'),cv=$('cv'),ctx=cv.getContext('2d');
-const TH={person:'คน',bicycle:'จักรยาน',car:'รถยนต์',motorcycle:'จยย.',airplane:'เครื่องบิน',bus:'รถบัส',train:'รถไฟ',truck:'รถบรรทุก',boat:'เรือ','traffic light':'ไฟจราจร','fire hydrant':'หัวดับเพลิง','stop sign':'ป้ายหยุด','parking meter':'มิเตอร์จอดรถ',bench:'ม้านั่ง',bird:'นก',cat:'แมว',dog:'สุนัข',horse:'ม้า',sheep:'แกะ',cow:'วัว',elephant:'ช้าง',bear:'หมี',zebra:'ม้าลาย',giraffe:'ยีราฟ',backpack:'เป้',umbrella:'ร่ม',handbag:'กระเป๋าถือ',tie:'เนคไท',suitcase:'กระเป๋าเดินทาง',frisbee:'จานร่อน',skis:'สกี',snowboard:'สโนว์บอร์ด','sports ball':'ลูกบอล',kite:'ว่าว','baseball bat':'ไม้เบสบอล','baseball glove':'ถุงมือเบสบอล',skateboard:'สเก็ตบอร์ด',surfboard:'กระดานโต้คลื่น','tennis racket':'ไม้เทนนิส',bottle:'ขวด','wine glass':'แก้วไวน์',cup:'แก้ว/ถ้วย',fork:'ส้อม',knife:'มีด',spoon:'ช้อน',bowl:'ชาม',banana:'กล้วย',apple:'แอปเปิล',sandwich:'แซนด์วิช',orange:'ส้ม',broccoli:'บรอกโคลี',carrot:'แครอท','hot dog':'ฮอตดอก',pizza:'พิซซา',donut:'โดนัท',cake:'เค้ก',chair:'เก้าอี้',couch:'โซฟา','potted plant':'ต้นไม้กระถาง',bed:'เตียง','dining table':'โต๊ะ',toilet:'โถส้วม',tv:'ทีวี/จอ',laptop:'โน้ตบุ๊ก',mouse:'เมาส์',remote:'รีโมต',keyboard:'คีย์บอร์ด','cell phone':'มือถือ',microwave:'ไมโครเวฟ',oven:'เตาอบ',toaster:'เครื่องปิ้งขนมปัง',sink:'อ่างล้าง',refrigerator:'ตู้เย็น',book:'หนังสือ',clock:'นาฬิกา',vase:'แจกัน',scissors:'กรรไกร','teddy bear':'ตุ๊กตาหมี','hair drier':'ไดร์เป่าผม',toothbrush:'แปรงสีฟัน'};
-const COL={person:'#58a6ff',car:'#3fb950',truck:'#f2b705',bus:'#d2a8ff',motorcycle:'#ff7b72',bicycle:'#79c0ff'};
+const TH={excavator:'รถขุด',dump_truck:'รถดั๊มพ์',bulldozer:'รถดันดิน',wheel_loader:'รถตัก',person:'คน',bicycle:'จักรยาน',car:'รถยนต์',motorcycle:'จยย.',airplane:'เครื่องบิน',bus:'รถบัส',train:'รถไฟ',truck:'รถบรรทุก',boat:'เรือ','traffic light':'ไฟจราจร','fire hydrant':'หัวดับเพลิง','stop sign':'ป้ายหยุด','parking meter':'มิเตอร์จอดรถ',bench:'ม้านั่ง',bird:'นก',cat:'แมว',dog:'สุนัข',horse:'ม้า',sheep:'แกะ',cow:'วัว',elephant:'ช้าง',bear:'หมี',zebra:'ม้าลาย',giraffe:'ยีราฟ',backpack:'เป้',umbrella:'ร่ม',handbag:'กระเป๋าถือ',tie:'เนคไท',suitcase:'กระเป๋าเดินทาง',frisbee:'จานร่อน',skis:'สกี',snowboard:'สโนว์บอร์ด','sports ball':'ลูกบอล',kite:'ว่าว','baseball bat':'ไม้เบสบอล','baseball glove':'ถุงมือเบสบอล',skateboard:'สเก็ตบอร์ด',surfboard:'กระดานโต้คลื่น','tennis racket':'ไม้เทนนิส',bottle:'ขวด','wine glass':'แก้วไวน์',cup:'แก้ว/ถ้วย',fork:'ส้อม',knife:'มีด',spoon:'ช้อน',bowl:'ชาม',banana:'กล้วย',apple:'แอปเปิล',sandwich:'แซนด์วิช',orange:'ส้ม',broccoli:'บรอกโคลี',carrot:'แครอท','hot dog':'ฮอตดอก',pizza:'พิซซา',donut:'โดนัท',cake:'เค้ก',chair:'เก้าอี้',couch:'โซฟา','potted plant':'ต้นไม้กระถาง',bed:'เตียง','dining table':'โต๊ะ',toilet:'โถส้วม',tv:'ทีวี/จอ',laptop:'โน้ตบุ๊ก',mouse:'เมาส์',remote:'รีโมต',keyboard:'คีย์บอร์ด','cell phone':'มือถือ',microwave:'ไมโครเวฟ',oven:'เตาอบ',toaster:'เครื่องปิ้งขนมปัง',sink:'อ่างล้าง',refrigerator:'ตู้เย็น',book:'หนังสือ',clock:'นาฬิกา',vase:'แจกัน',scissors:'กรรไกร','teddy bear':'ตุ๊กตาหมี','hair drier':'ไดร์เป่าผม',toothbrush:'แปรงสีฟัน'};
+const COL={excavator:'#f2b705',dump_truck:'#ff7b72',bulldozer:'#d2a8ff',wheel_loader:'#3fb950',person:'#58a6ff',car:'#3fb950',truck:'#f2b705',bus:'#d2a8ff',motorcycle:'#ff7b72',bicycle:'#79c0ff'};
 const colOf=c=>COL[c]||(COL[c]=`hsl(${[...c].reduce((h,ch)=>(h*31+ch.charCodeAt(0))%360,7)},80%,62%)`);
-const PRESET={veh:['car','truck','bus','motorcycle','bicycle'],truck:['truck'],person:['person'],pv:['person','car','truck','bus','motorcycle','bicycle'],all:null};
-const MODE_TH={veh:'รถทุกชนิด',truck:'รถบรรทุก',person:'คน',pv:'คน + รถ',all:'ทุกวัตถุ'};
+const MINE_CLS=['excavator','dump_truck','bulldozer','wheel_loader'];
+const PRESET={mine:null,veh:['car','truck','bus','motorcycle','bicycle'],truck:['truck'],person:['person'],pv:['person','car','truck','bus','motorcycle','bicycle'],all:null};
+const MODE_TH={mine:'เครื่องจักรเหมือง',veh:'รถทุกชนิด',truck:'รถบรรทุก',person:'คน',pv:'คน + รถ',all:'ทุกวัตถุ'};
 const S={stream:null,fileUrl:null,isFile:false,facing:'environment',model:null,modelName:'',loading:null,busy:false,running:false,
   line:null,cal:null,filter:'all',mode:null,pts:[],tracker:new Core.Tracker(),ab:0,ba:0,cls:{},events:[],rec:null,chunks:[],fps:0,wake:null,pend:null};
 
 try{const p=JSON.parse(localStorage.getItem('fv26')||'{}');S.line=p.line||null;S.cal=p.cal||null;if(p.filter)S.filter=p.filter;S.mini=!!p.mini}catch(e){}
 const save=()=>{try{localStorage.setItem('fv26',JSON.stringify({line:S.line,cal:S.cal,filter:S.filter,mini:S.mini}))}catch(e){}};
+const useMine=f=>f==='mine'||(f.startsWith('one:')&&MINE_CLS.includes(f.slice(4)));
 const allowOf=f=>f.startsWith('one:')?[f.slice(4)]:(PRESET[f]??null);
 const modeName=f=>f.startsWith('one:')?TH[f.slice(4)]||f.slice(4):MODE_TH[f]||f;
 const km=n=>`${n.toFixed(0)} กม./ชม.`;
@@ -274,6 +290,34 @@ async function loadModel(){
     status('AI พร้อม · นับ'+modeName(S.filter));
   })().catch(e=>status('โหลดโมเดลไม่สำเร็จ: '+e.message)).finally(()=>{S.loading=null});
   return S.loading;
+}
+
+// ---- mining-machine model (YOLO11n trained for this mine, ONNX, loaded only when needed) ----
+const ORT_BASE='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/';
+const loadScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('โหลด '+src+' ไม่ได้'));document.head.appendChild(s)});
+async function loadMine(){
+  if(S.mine)return;
+  if(S.mineLoading)return S.mineLoading;
+  status('กำลังโหลดโมเดลเครื่องจักรเหมือง…');
+  S.mineLoading=(async()=>{
+    const meta=await fetch('models/mine_yolo11n.json').then(r=>{if(!r.ok)throw new Error('ไม่พบไฟล์โมเดล');return r.json()});
+    if(typeof ort==='undefined')await loadScript(ORT_BASE+'ort.wasm.min.js');
+    ort.env.wasm.wasmPaths=ORT_BASE;
+    if(!self.crossOriginIsolated)ort.env.wasm.numThreads=1;
+    const sess=await ort.InferenceSession.create('models/'+meta.file,{executionProviders:['wasm'],graphOptimizationLevel:'all'});
+    const c=document.createElement('canvas');c.width=c.height=meta.imgsz;
+    S.mine={sess,names:meta.names,N:meta.imgsz,cv:c,ctx:c.getContext('2d',{willReadFrequently:true}),inp:sess.inputNames[0],out:sess.outputNames[0]};
+    status('AI เครื่องจักรเหมือง พร้อม (ทดลอง)');
+  })().catch(e=>status('โหลดโมเดลเหมืองไม่สำเร็จ: '+e.message)).finally(()=>{S.mineLoading=null});
+  return S.mineLoading;
+}
+async function mineDetect(src,minS){
+  const M=S.mine,N=M.N,w=src.videoWidth,h=src.videoHeight,lb=Core.letterbox(w,h,N),g=M.ctx;
+  g.fillStyle='rgb(114,114,114)';g.fillRect(0,0,N,N);g.drawImage(src,lb.px,lb.py,w*lb.s,h*lb.s);
+  const px=g.getImageData(0,0,N,N).data,A=N*N,f=new Float32Array(3*A);
+  for(let i=0,j=0;i<A;i++,j+=4){f[i]=px[j]/255;f[i+A]=px[j+1]/255;f[i+2*A]=px[j+2]/255}
+  const r=await M.sess.run({[M.inp]:new ort.Tensor('float32',f,[1,3,N,N])}),o=r[M.out];
+  return Core.decodeNms(o.data,o.dims[1],lb,minS,M.names);
 }
 
 function stopSrc(){
@@ -308,6 +352,7 @@ async function begin(){
   reqWake();
   requestAnimationFrame(loop);
   await loadModel();
+  if(useMine(S.filter))await loadMine();
 }
 
 async function reqWake(){try{if('wakeLock' in navigator)S.wake=await navigator.wakeLock.request('screen')}catch(e){}}
@@ -318,7 +363,7 @@ function loop(){
   if(v.readyState>=2&&v.videoWidth){
     if(cv.width!==v.videoWidth||cv.height!==v.videoHeight){cv.width=v.videoWidth;cv.height=v.videoHeight}
     ctx.drawImage(v,0,0,cv.width,cv.height);
-    if(S.model&&!S.busy&&!$('pause').checked)detect();
+    if((useMine(S.filter)?S.mine:S.model)&&!S.busy&&!$('pause').checked)detect();
     draw();
   }
   requestAnimationFrame(loop);
@@ -329,7 +374,7 @@ async function detect(){
   try{
     const minS=Math.min(0.95,Math.max(0.1,(+$('conf').value||45)/100));
     const allow=allowOf(S.filter);
-    const raw=await S.model.detect(v,30,minS);
+    const raw=useMine(S.filter)?await mineDetect(v,minS):await S.model.detect(v,30,minS);
     const dets=raw.filter(d=>!allow||allow.includes(d.class)).map(d=>({box:d.bbox,cls:d.class,score:d.score}));
     const t=S.isFile?v.currentTime:performance.now()/1000;
     const tr=S.tracker.update(dets,t,Math.hypot(cv.width,cv.height));
@@ -533,6 +578,7 @@ setMini(!!S.mini);
     const allow=allowOf(f);
     if(allow)S.tracker.tracks=S.tracker.tracks.filter(k=>allow.includes(k.cls));
     if(!quiet)status('นับ: '+modeName(f));
+    if(useMine(f))loadMine();
   }
   document.querySelectorAll('#modeS [data-m]').forEach(b=>b.addEventListener('click',()=>setFilter(b.dataset.m)));
   one.addEventListener('change',()=>setFilter(one.value?'one:'+one.value:'all'));

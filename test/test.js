@@ -21,4 +21,8 @@ const R={left:0,top:0,width:400,height:400};
 let q=Core.toNorm(200,200,R,720,1280);ok(Math.abs(q.x-.5)<1e-9&&Math.abs(q.y-.5)<1e-9,'toNorm centre');
 q=Core.toNorm(87.5,0,R,720,1280);ok(Math.abs(q.x)<1e-9&&Math.abs(q.y)<1e-9,'toNorm image corner');
 ok(Core.toNorm(40,200,R,720,1280)===null,'toNorm tap on black bar ignored');
+// YOLO letterbox + NMS-output decode: 1280x720 frame into 640 input -> s=0.5, pad y=140
+const lb=Core.letterbox(1280,720,640);ok(lb.s===0.5&&lb.px===0&&lb.py===140,'letterbox');
+const D=Core.decodeNms(new Float32Array([100,190,300,290,0.9,1, 0,0,10,10,0.1,0]),2,lb,0.3,['excavator','dump_truck']);
+ok(D.length===1&&D[0].class==='dump_truck'&&D[0].bbox.join()===[200,100,400,200].join(),'decodeNms '+JSON.stringify(D));
 console.log('PASS',n,'tests');

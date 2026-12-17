@@ -1,1 +1,6 @@
 FieldVision_S26_handoff.md
+_local_test/
+train/.venv/
+train/data/
+train/runs/
+train/*.pt
