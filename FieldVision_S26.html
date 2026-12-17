@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0d1117">
 <meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
 <title>Field Vision S26</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
@@ -48,6 +50,11 @@ header small{display:block;color:var(--mut);font-size:12px}
 #bar .pri{background:var(--gold);color:#111;border-color:var(--gold)}
 #bar .on{outline:2px solid var(--gold)}
 #bar .wide{grid-column:span 2}
+#bar #menuT{background:var(--bg);border:2px solid var(--cy);color:var(--cy)}
+body.mini #modeS,body.mini #live,body.mini #bycls{display:none}
+body.mini #bar>:not(#cam):not(#menuT):not(#fsB){display:none}
+#bar #fsB{background:var(--bg);border:2px solid var(--gold);color:var(--gold)}
+body.mini #cv{max-height:max(260px,calc(100vh - 200px));max-height:max(260px,calc(100dvh - 200px))}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
 details{margin:6px 12px;border:1px solid var(--ln);border-radius:10px;background:var(--pn)}
 summary{padding:12px 14px;font-weight:600;cursor:pointer}
@@ -100,14 +107,16 @@ footer{color:var(--mut);font-size:13px;padding:8px 14px 24px}
 
 <nav id="bar">
   <button id="cam" class="pri wide">▶ เปิดกล้อง</button>
+  <button id="menuT" aria-expanded="true">▾ ย่อเมนู</button>
+  <button id="fsB">⛶ เต็มจอ</button>
   <button id="flip">สลับกล้อง</button>
   <label class="btn" for="file">เปิดไฟล์วิดีโอ</label>
   <button id="lineB">ตั้งเส้นนับ</button>
   <button id="calB">ตั้งระยะจริง</button>
   <button id="rec">● อัดวิดีโอ</button>
   <button id="snap">ถ่ายภาพ</button>
-  <button id="csv" class="wide">ดาวน์โหลด CSV</button>
-  <button id="reset" class="wide">รีเซ็ตตัวนับ</button>
+  <button id="csv">ดาวน์โหลด CSV</button>
+  <button id="reset">รีเซ็ตตัวนับ</button>
 </nav>
 <input type="file" id="file" accept="video/*" hidden>
 
@@ -142,13 +151,15 @@ footer{color:var(--mut);font-size:13px;padding:8px 14px 24px}
   <ol class="help">
     <li>กด <b>เปิดกล้อง</b> → อนุญาตสิทธิ์กล้อง (ครั้งแรกต้องต่อเน็ตเพื่อโหลดโมเดล AI)</li>
     <li><b>ตั้งเส้นนับ</b>: แตะ 2 จุดบนภาพให้เส้นขวางทางรถ ลูกศรบนเส้น = ทิศ “ขาไป”</li>
+    <li><b>⛶ เต็มจอ</b>: ซ่อนแถบ Chrome · หรือกดเมนู ⋮ ของ Chrome → “เพิ่มลงในหน้าจอหลัก/ติดตั้งแอป” แล้วเปิดจากไอคอน จะเต็มจอทุกครั้ง</li>
+    <li><b>▾ ย่อเมนู</b>: ซ่อนปุ่มให้ภาพเต็มจอ เหลือแค่ เปิดกล้อง/หยุด กับ ▴ แสดงเมนู</li>
     <li><b>นับ:</b> เลือกปุ่มใต้ตัวเลข — รถทุกชนิด / รถบรรทุก / คน / คน + รถ / ทุกวัตถุ หรือ “อื่น ๆ” เพื่อนับวัตถุชนิดเดียว</li>
     <li><b>ตั้งระยะจริง</b>: แตะ 2 จุดบนพื้นที่รู้ระยะจริง (เช่น เส้นถนน/ไม้วัด) แล้วกรอกเมตร → แสดงความเร็ว กม./ชม.</li>
     <li>ตั้งมือถือบนขาตั้งให้นิ่ง ความเร็วเป็น <b>ค่าประมาณ</b> แม่นที่สุดเมื่อวัตถุวิ่งบนระนาบเดียวกับเส้น calibrate</li>
     <li><b>อัดวิดีโอ</b> บันทึกภาพพร้อมกรอบ/ตัวนับ · <b>CSV</b> ได้รายการทุกคันที่ข้ามเส้น</li>
   </ol>
 </details>
-<footer>v3 · ประมวลผล AI บนเครื่อง 100% (TensorFlow.js · COCO-SSD) · ไม่มีการส่งภาพออกนอกเครื่อง</footer>
+<footer>v3.1 · ประมวลผล AI บนเครื่อง 100% (TensorFlow.js · COCO-SSD) · ไม่มีการส่งภาพออกนอกเครื่อง</footer>
 
 <div id="dlg" hidden>
   <form id="dlgF">
@@ -231,8 +242,8 @@ const MODE_TH={veh:'รถทุกชนิด',truck:'รถบรรทุก
 const S={stream:null,fileUrl:null,isFile:false,facing:'environment',model:null,modelName:'',loading:null,busy:false,running:false,
   line:null,cal:null,filter:'all',mode:null,pts:[],tracker:new Core.Tracker(),ab:0,ba:0,cls:{},events:[],rec:null,chunks:[],fps:0,wake:null,pend:null};
 
-try{const p=JSON.parse(localStorage.getItem('fv26')||'{}');S.line=p.line||null;S.cal=p.cal||null;if(p.filter)S.filter=p.filter}catch(e){}
-const save=()=>{try{localStorage.setItem('fv26',JSON.stringify({line:S.line,cal:S.cal,filter:S.filter}))}catch(e){}};
+try{const p=JSON.parse(localStorage.getItem('fv26')||'{}');S.line=p.line||null;S.cal=p.cal||null;if(p.filter)S.filter=p.filter;S.mini=!!p.mini}catch(e){}
+const save=()=>{try{localStorage.setItem('fv26',JSON.stringify({line:S.line,cal:S.cal,filter:S.filter,mini:S.mini}))}catch(e){}};
 const allowOf=f=>f.startsWith('one:')?[f.slice(4)]:(PRESET[f]??null);
 const modeName=f=>f.startsWith('one:')?TH[f.slice(4)]||f.slice(4):MODE_TH[f]||f;
 const km=n=>`${n.toFixed(0)} กม./ชม.`;
@@ -495,6 +506,19 @@ $('csv').addEventListener('click',exportCsv);
 $('reset').addEventListener('click',()=>{S.ab=S.ba=0;S.cls={};S.events=[];S.tracker=new Core.Tracker();$('log').textContent='';updKpi();status('รีเซ็ตแล้ว')});
 $('res').addEventListener('change',()=>{if(S.running&&!S.isFile)startCam()});
 $('mdl').addEventListener('change',()=>{if(S.running)loadModel()});
+
+// collapse / expand the menu so the image can use most of the phone screen
+function setMini(m){S.mini=m;document.body.classList.toggle('mini',m);const b=$('menuT');b.textContent=m?'▴ แสดงเมนู':'▾ ย่อเมนู';b.setAttribute('aria-expanded',!m);save()}
+$('menuT').addEventListener('click',()=>setMini(!S.mini));
+// full screen (hides Chrome's address bar); needs a tap, so it is a button
+{
+  const fs=$('fsB'),el=document.documentElement;
+  if(!el.requestFullscreen)fs.hidden=true;
+  const upd=()=>{fs.textContent=document.fullscreenElement?'✕ ออกเต็มจอ':'⛶ เต็มจอ'};
+  fs.addEventListener('click',async()=>{try{document.fullscreenElement?await document.exitFullscreen():await el.requestFullscreen({navigationUI:'hide'})}catch(e){status('เต็มจอไม่ได้: '+e.message)}});
+  document.addEventListener('fullscreenchange',upd);
+}
+setMini(!!S.mini);
 
 // "นับ:" chips — choose what to detect/count
 {
